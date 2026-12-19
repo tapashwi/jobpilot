@@ -11,9 +11,11 @@
 <meta property="og:title" content="JobPilot — free, private job application assistant" />
 <meta property="og:description" content="Check a job against your resume, find what an ATS will miss, draft a cover letter from your own achievements, and apply in bulk. Nothing is uploaded." />
 <meta property="og:url" content="https://jobpilot.tapaswibaskota.com.np/" />
+<meta property="og:image" content="https://explainer.tapaswibaskota.com.np/brand/banner-2048x1152.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="JobPilot — free, private job application assistant" />
 <meta name="twitter:description" content="Check a job against your resume, find what an ATS will miss, draft a cover letter from your own achievements, and apply in bulk. Nothing is uploaded." />
+<meta name="twitter:image" content="https://explainer.tapaswibaskota.com.np/brand/banner-2048x1152.png" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JobPilot","url":"https://jobpilot.tapaswibaskota.com.np/","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"},"description":"Privacy-first job application assistant. Matches your resume against a job, checks what an applicant tracking system will miss, drafts tailored cover letters and selection criteria, and applies in bulk. Runs entirely in the browser with no account and no upload.","featureList":["Resume-to-job matching with hard gates","ATS compatibility check","Tailored cover letters built from your own achievements","STAR selection criteria responses","Interview preparation","Bulk application queue"]}</script>
 <!-- Cloudflare Web Analytics: cookieless, sets nothing on the visitor's
      machine and needs no consent banner, which is the only kind of
@@ -44,17 +46,20 @@
   body { margin:0; background:var(--bg); color:var(--ink);
     font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   .wrap { max-width:1100px; margin:0 auto; }
+  .skip-link { position:absolute; left:-9999px; top:0; z-index:200; background:#a5b4fc; color:#0b1020; font-weight:700; padding:.65rem 1rem; text-decoration:none; border-radius:0 0 8px 0; }
+  .skip-link:focus-visible { left:0; outline:2px solid #fff; outline-offset:-2px; }
+  main:focus { outline:none; }
   header { background:#0b1020; color:#fff; padding:1.75rem 1.25rem 0; }
   header h1 { margin:0; font-size:clamp(1.5rem,1.2rem+1.4vw,2.1rem); letter-spacing:-.02em; }
   header p { margin:.5rem 0 1.1rem; color:rgba(255,255,255,.75); max-width:64ch; }
 
   /* Tabs */
-  /* Nine tabs overflow a laptop viewport. Horizontal scroll hid the first
+  /* Eleven tabs overflow a laptop viewport. Horizontal scroll hid the first
      one entirely once a later tab was selected — a section you cannot see is
      a section you do not know exists. Wrapping costs a row of height and
      keeps every tab reachable without a gesture. */
   .tabs { display:flex; gap:.15rem; flex-wrap:wrap; }
-  .tabs button { background:transparent; color:rgba(255,255,255,.7); border:0;
+  .tabs button { background:transparent; color:rgba(255,255,255,.78); border:0;
     border-bottom:3px solid transparent; border-radius:0; padding:.75rem 1rem;
     min-height:48px; font-weight:600; font-size:.94rem; white-space:nowrap; cursor:pointer; }
   .tabs button:hover { color:#fff; }
@@ -254,9 +259,19 @@
   }
 
   @media (max-width:860px) { .cols { grid-template-columns:1fr; } }
+  .site-footer { border-top:1px solid var(--line); padding:1.75rem 1.25rem 2.5rem; color:var(--soft); font-size:.88rem; }
+  .site-footer .wrap { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; justify-content:space-between; align-items:center; }
+  .foot-links { display:flex; flex-wrap:wrap; gap:.65rem 1.2rem; }
+  .foot-links a { color:var(--ink); text-decoration:none; font-weight:600; }
+  .foot-links a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  .foot-note { margin:0; max-width:52ch; }
+  @media (max-width:640px) {
+    .tabs button { padding:.6rem .75rem; min-height:44px; font-size:.88rem; }
+  }
 </style>
 </head>
 <body>
+<a href="#main" class="skip-link">Skip to content</a>
 <header><div class="wrap">
   <h1>JobPilot</h1>
   <p>Match a job against your resume, see what an applicant tracking system will miss, draft a
@@ -280,7 +295,7 @@
   </nav>
 </div></header>
 
-<main class="wrap">
+<main id="main" class="wrap" tabindex="-1">
 
   <section role="tabpanel" id="p-profile" aria-labelledby="t-profile">
     <div class="card">
@@ -521,6 +536,19 @@
   </section>
 
 </main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="foot-note">Runs locally in your browser. Your resume and applications stay on this device.</p>
+    <nav class="foot-links" aria-label="More from Tapaswi Baskota">
+      <a href="https://academy.tapaswibaskota.com.np/" rel="noopener">IT Academy</a>
+      <a href="https://explainer.tapaswibaskota.com.np/" rel="noopener">Clear Explainer</a>
+      <a href="https://tools.tapaswibaskota.com.np/" rel="noopener">Free Tools</a>
+      <a href="https://news.tapaswibaskota.com.np/" rel="noopener">World news</a>
+      <a href="https://tapaswibaskota.com.np/" rel="noopener">Portfolio</a>
+    </nav>
+  </div>
+</footer>
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
