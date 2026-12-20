@@ -73,6 +73,532 @@
     });
   }
 
+  function flashButton(btn, msg) {
+    var label = btn.textContent;
+    btn.textContent = msg;
+    setTimeout(function () { btn.textContent = label; }, 1500);
+  }
+
+  function slugify(s, fallback) {
+    var slug = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return slug ? slug.slice(0, 60) : fallback;
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function downloadTextFile(text, filename, btn) {
+    if (!text) { flashButton(btn, 'Draft first'); return; }
+    downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), filename);
+    flashButton(btn, 'Downloaded');
+  }
+
+  function textToDocHtml(text, title) {
+    var body = String(text).replace(/\r\n?/g, '\n').split(/\n{2,}/).map(function (para) {
+      return '<p>' + esc(para).replace(/\n/g, '<br>') + '</p>';
+    }).join('\n');
+    return '<!doctype html>\n' +
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+      'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+      'xmlns="http://www.w3.org/TR/REC-html40">\n' +
+      '<head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+      '<style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111;}' +
+      'p{margin:0 0 10pt;}</style></head>\n' +
+      '<body>\n' + body + '\n</body></html>';
+  }
+
+  function downloadDocFile(text, filename, title, btn) {
+    if (!text) { flashButton(btn, 'Draft first'); return; }
+    var html = textToDocHtml(text, title);
+    downloadBlob(new Blob([html], { type: 'application/msword;charset=utf-8' }), filename);
+    flashButton(btn, 'Downloaded');
+  }
+
+  /* ---------------------------------------------- local resume file reader */
+
+  var PDF_COMPRESSED_NOTICE = 'This PDF uses compressed streams \u2014 press Ctrl+A then Ctrl+C in your PDF viewer and paste below (nothing is uploaded).';
+
+  function cleanExtractedText(text) {
+    return String(text || '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  var WIN1252_MAP = {
+    0x80: '\u20ac', 0x82: '\u201a', 0x83: '\u0192', 0x84: '\u201e', 0x85: '\u2026',
+    0x86: '\u2020', 0x87: '\u2021', 0x88: '\u02c6', 0x89: '\u2030', 0x8a: '\u0160',
+    0x8b: '\u2039', 0x8c: '\u0152', 0x8e: '\u017d', 0x91: '\u2018', 0x92: '\u2019',
+    0x93: '\u201c', 0x94: '\u201d', 0x95: '\u2022', 0x96: '\u2013', 0x97: '\u2014',
+    0x98: '\u02dc', 0x99: '\u2122', 0x9a: '\u0161', 0x9b: '\u203a', 0x9c: '\u0153',
+    0x9e: '\u017e', 0x9f: '\u0178'
+  };
+
+  var RTF_SKIP_DEST = {
+    fonttbl: 1, colortbl: 1, stylesheet: 1, info: 1, pict: 1,
+    listtable: 1, listoverridetable: 1, revtbl: 1, rsidtbl: 1, xmlnstbl: 1,
+    themedata: 1, colorschememapping: 1, datastore: 1, latentstyles: 1,
+    generator: 1, mmathPr: 1, header: 1, footer: 1, headerl: 1, headerr: 1,
+    footerl: 1, footerr: 1, headerf: 1, footerf: 1, fldinst: 1, object: 1,
+    bkmkstart: 1, bkmkend: 1, pntxtb: 1, pntxta: 1, operator: 1, creatim: 1,
+    revtim: 1, printim: 1, title: 1, author: 1, company: 1, category: 1,
+    keywords: 1, comment: 1, doccomm: 1
+  };
+
+  function rtfToText(raw) {
+    var s = String(raw || '');
+    var out = '';
+    var depth = 0;
+    var skipDepth = 0;
+    var uc = 1;
+    var ucStack = [];
+    var i = 0;
+    var len = s.length;
+
+    while (i < len) {
+      var ch = s[i];
+      if (ch === '{') {
+        depth++;
+        ucStack.push(uc);
+        if (!skipDepth) {
+          var ahead = s.slice(i + 1, i + 32);
+          if (ahead.slice(0, 2) === '\\*') {
+            skipDepth = depth;
+          } else {
+            var m = ahead.match(/^\\([a-zA-Z]+)/);
+            if (m && RTF_SKIP_DEST[m[1]]) skipDepth = depth;
+          }
+        }
+        i++;
+        continue;
+      }
+      if (ch === '}') {
+        if (skipDepth === depth) skipDepth = 0;
+        if (depth > 0) depth--;
+        if (ucStack.length) uc = ucStack.pop();
+        i++;
+        continue;
+      }
+      if (ch === '\\') {
+        i++;
+        if (i >= len) break;
+        var next = s[i];
+        if (next === '\\' || next === '{' || next === '}') {
+          if (!skipDepth) out += next;
+          i++;
+          continue;
+        }
+        if (next === '\r' || next === '\n') {
+          if (!skipDepth) out += '\n';
+          if (next === '\r' && s[i + 1] === '\n') i++;
+          i++;
+          continue;
+        }
+        if (next === "'") {
+          var hex = s.slice(i + 1, i + 3);
+          if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+            if (!skipDepth) {
+              var code = parseInt(hex, 16);
+              out += WIN1252_MAP[code] || String.fromCharCode(code);
+            }
+            i += 3;
+            continue;
+          }
+        }
+        if (next === '~') { if (!skipDepth) out += ' '; i++; continue; }
+        if (next === '_') { if (!skipDepth) out += '-'; i++; continue; }
+        if (next === '-') { i++; continue; }
+
+        var wm = s.slice(i).match(/^([a-zA-Z]+)(-?\d+)? ?/);
+        if (wm) {
+          var word = wm[1];
+          var param = wm[2] !== undefined ? parseInt(wm[2], 10) : null;
+          i += wm[0].length;
+          if (!skipDepth) {
+            if (word === 'par' || word === 'line' || word === 'row' || word === 'sect' || word === 'page') {
+              out += '\n';
+            } else if (word === 'tab' || word === 'cell') {
+              out += '\t';
+            } else if (word === 'emdash') { out += '\u2014'; }
+            else if (word === 'endash') { out += '\u2013'; }
+            else if (word === 'bullet') { out += '\u2022'; }
+            else if (word === 'lquote') { out += '\u2018'; }
+            else if (word === 'rquote') { out += '\u2019'; }
+            else if (word === 'ldblquote') { out += '\u201c'; }
+            else if (word === 'rdblquote') { out += '\u201d'; }
+            else if (word === 'enspace' || word === 'emspace' || word === 'qmspace') { out += ' '; }
+            else if (word === 'uc' && param !== null) { uc = Math.max(0, param); }
+            else if (word === 'u' && param !== null) {
+              var cp = param < 0 ? param + 65536 : param;
+              out += String.fromCharCode(cp);
+              var toSkip = uc;
+              while (toSkip > 0 && i < len) {
+                if (s[i] === '\\' && s[i + 1] === "'" && /^[0-9a-fA-F]{2}$/.test(s.slice(i + 2, i + 4))) {
+                  i += 4;
+                } else if (s[i] === '\\' && i + 1 < len) {
+                  i += 2;
+                } else {
+                  i += 1;
+                }
+                toSkip--;
+              }
+            }
+          }
+          continue;
+        }
+        i++;
+        continue;
+      }
+      if (ch === '\r' || ch === '\n') { i++; continue; }
+      if (!skipDepth) out += ch;
+      i++;
+    }
+    return cleanExtractedText(out);
+  }
+
+  function inflateRaw(bytes) {
+    if (typeof DecompressionStream !== 'function') {
+      return Promise.reject(new Error('Your browser does not support built-in ZIP decompression. Paste your resume text below instead.'));
+    }
+    var ds = new DecompressionStream('deflate-raw');
+    var writer = ds.writable.getWriter();
+    var readPromise = new Response(ds.readable).arrayBuffer();
+    var writePromise = writer.write(bytes).then(function () { return writer.close(); });
+    return Promise.all([readPromise, writePromise]).then(function (res) {
+      return new Uint8Array(res[0]);
+    });
+  }
+
+  function extractDocxText(arrayBuffer) {
+    var bytes = new Uint8Array(arrayBuffer);
+    var view = new DataView(arrayBuffer);
+    var decoder = new TextDecoder('utf-8');
+
+    // Locate End of Central Directory (0x06054b50)
+    var minOff = Math.max(0, bytes.length - 65557);
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= minOff; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd === -1) {
+      return Promise.reject(new Error('This file does not look like a valid .docx archive.'));
+    }
+
+    var cdCount = view.getUint16(eocd + 10, true);
+    var cdOffset = view.getUint32(eocd + 16, true);
+    var target = null;
+    var pos = cdOffset;
+
+    for (var e = 0; e < cdCount && pos + 46 <= bytes.length; e++) {
+      if (view.getUint32(pos, true) !== 0x02014b50) break;
+      var method = view.getUint16(pos + 10, true);
+      var compSize = view.getUint32(pos + 20, true);
+      var nameLen = view.getUint16(pos + 28, true);
+      var extraLen = view.getUint16(pos + 30, true);
+      var commentLen = view.getUint16(pos + 32, true);
+      var localOffset = view.getUint32(pos + 42, true);
+      if (pos + 46 + nameLen > bytes.length) break;
+      var name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+      if (name.replace(/\\/g, '/').toLowerCase() === 'word/document.xml') {
+        target = { method: method, compSize: compSize, localOffset: localOffset };
+        break;
+      }
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+
+    if (!target) {
+      return Promise.reject(new Error('Could not find word/document.xml inside this .docx file.'));
+    }
+    if (target.localOffset + 30 > bytes.length || view.getUint32(target.localOffset, true) !== 0x04034b50) {
+      return Promise.reject(new Error('Corrupt local header for word/document.xml.'));
+    }
+
+    var localNameLen = view.getUint16(target.localOffset + 26, true);
+    var localExtraLen = view.getUint16(target.localOffset + 28, true);
+    var dataStart = target.localOffset + 30 + localNameLen + localExtraLen;
+    if (dataStart + target.compSize > bytes.length) {
+      return Promise.reject(new Error('Truncated .docx archive entry for word/document.xml.'));
+    }
+    var payload = bytes.subarray(dataStart, dataStart + target.compSize);
+
+    var rawPromise;
+    if (target.method === 0) {
+      rawPromise = Promise.resolve(payload);
+    } else if (target.method === 8) {
+      rawPromise = inflateRaw(payload);
+    } else {
+      return Promise.reject(new Error('Unsupported ZIP compression method (' + target.method + ') in .docx file.'));
+    }
+
+    return rawPromise.then(function (xmlBytes) {
+      var xmlText = decoder.decode(xmlBytes);
+      var doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      if (doc.getElementsByTagName('parsererror').length) {
+        throw new Error('Could not parse word/document.xml.');
+      }
+      var chunks = [];
+      function walk(node) {
+        if (!node) return;
+        if (node.nodeType !== 1) return;
+        var ln = node.localName;
+        if (ln === 'delText' || ln === 'instrText') return;
+        if (ln === 't') { chunks.push(node.textContent || ''); return; }
+        if (ln === 'tab') { chunks.push('\t'); return; }
+        if (ln === 'br' || ln === 'cr') { chunks.push('\n'); return; }
+        if (ln === 'p') {
+          if (chunks.length && chunks[chunks.length - 1] !== '\n') chunks.push('\n');
+          for (var c = 0; c < node.childNodes.length; c++) walk(node.childNodes[c]);
+          if (chunks.length && chunks[chunks.length - 1] !== '\n') chunks.push('\n');
+          return;
+        }
+        if (ln === 'tc') {
+          for (var c2 = 0; c2 < node.childNodes.length; c2++) walk(node.childNodes[c2]);
+          chunks.push('\t');
+          return;
+        }
+        if (ln === 'tr') {
+          for (var c3 = 0; c3 < node.childNodes.length; c3++) walk(node.childNodes[c3]);
+          chunks.push('\n');
+          return;
+        }
+        for (var k = 0; k < node.childNodes.length; k++) walk(node.childNodes[k]);
+      }
+      walk(doc.documentElement);
+      return cleanExtractedText(chunks.join(''));
+    });
+  }
+
+  function decodePdfLiteral(raw) {
+    var out = '';
+    var i = 0;
+    while (i < raw.length) {
+      var c = raw[i];
+      if (c === '\\') {
+        i++;
+        if (i >= raw.length) break;
+        var n = raw[i];
+        if (n === 'n') { out += '\n'; i++; }
+        else if (n === 'r') { out += '\r'; i++; }
+        else if (n === 't') { out += '\t'; i++; }
+        else if (n === 'b') { out += '\b'; i++; }
+        else if (n === 'f') { out += '\f'; i++; }
+        else if (n === '\r') { if (raw[i + 1] === '\n') i++; i++; }
+        else if (n === '\n') { i++; }
+        else if (n >= '0' && n <= '7') {
+          var oct = n;
+          if (raw[i + 1] >= '0' && raw[i + 1] <= '7') { oct += raw[i + 1]; i++; }
+          if (raw[i + 1] >= '0' && raw[i + 1] <= '7') { oct += raw[i + 1]; i++; }
+          out += String.fromCharCode(parseInt(oct, 8) & 0xff);
+          i++;
+        } else {
+          out += n;
+          i++;
+        }
+      } else {
+        out += c;
+        i++;
+      }
+    }
+    return out;
+  }
+
+  function extractPdfTextFromContent(content) {
+    var out = '';
+    var btRe = /BT[\s\r\n]([\s\S]*?)ET/g;
+    var bm;
+    while ((bm = btRe.exec(content)) !== null) {
+      var block = bm[1];
+      var i = 0;
+      var len = block.length;
+      while (i < len) {
+        var ch = block[i];
+        if (ch === '(') {
+          var depth = 1;
+          var start = ++i;
+          while (i < len && depth > 0) {
+            if (block[i] === '\\') { i += 2; continue; }
+            if (block[i] === '(') depth++;
+            else if (block[i] === ')') depth--;
+            i++;
+          }
+          var lit = block.slice(start, i - 1);
+          var after = block.slice(i, i + 12).match(/^\s*(Tj|'|"|TJ)/);
+          if (after) out += decodePdfLiteral(lit);
+          if (after && (after[1] === "'" || after[1] === '"')) out += '\n';
+          continue;
+        }
+        if (ch === '[') {
+          var arrStart = ++i;
+          var arrDepth = 1;
+          while (i < len && arrDepth > 0) {
+            if (block[i] === '(') {
+              var pd = 1; i++;
+              while (i < len && pd > 0) {
+                if (block[i] === '\\') { i += 2; continue; }
+                if (block[i] === '(') pd++;
+                else if (block[i] === ')') pd--;
+                i++;
+              }
+              continue;
+            }
+            if (block[i] === '[') arrDepth++;
+            else if (block[i] === ']') arrDepth--;
+            i++;
+          }
+          var arrBody = block.slice(arrStart, i - 1);
+          if (/^\s*TJ/.test(block.slice(i, i + 12))) {
+            var j = 0;
+            while (j < arrBody.length) {
+              if (arrBody[j] === '(') {
+                var sStart = ++j;
+                var sd = 1;
+                while (j < arrBody.length && sd > 0) {
+                  if (arrBody[j] === '\\') { j += 2; continue; }
+                  if (arrBody[j] === '(') sd++;
+                  else if (arrBody[j] === ')') sd--;
+                  j++;
+                }
+                out += decodePdfLiteral(arrBody.slice(sStart, j - 1));
+              } else {
+                var nm = arrBody.slice(j).match(/^(-?\d+(?:\.\d+)?)/);
+                if (nm) {
+                  if (parseFloat(nm[1]) < -120) out += ' ';
+                  j += nm[0].length;
+                } else {
+                  j++;
+                }
+              }
+            }
+          }
+          continue;
+        }
+        var opm = block.slice(i).match(/^(Td|TD|T\*|Tm)(?=[\s\r\n]|$)/);
+        if (opm && (i === 0 || /[\s\r\n]/.test(block[i - 1]))) {
+          if (out && out[out.length - 1] !== '\n') out += '\n';
+          i += opm[0].length;
+          continue;
+        }
+        i++;
+      }
+      if (out && out[out.length - 1] !== '\n') out += '\n';
+    }
+    return cleanExtractedText(out);
+  }
+
+  function extractPdfText(arrayBuffer) {
+    var decoder = new TextDecoder('latin1');
+    var raw = decoder.decode(new Uint8Array(arrayBuffer));
+    var sawCompressed = false;
+    var parts = [];
+    var streamRe = /stream\r?\n/g;
+    var m;
+    while ((m = streamRe.exec(raw)) !== null) {
+      var headerStart = Math.max(0, m.index - 2048);
+      var dictSlice = raw.slice(headerStart, m.index);
+      var dictStart = dictSlice.lastIndexOf('<<');
+      var dict = dictStart >= 0 ? dictSlice.slice(dictStart) : '';
+      var endIdx = raw.indexOf('endstream', streamRe.lastIndex);
+      if (endIdx === -1) break;
+      var body = raw.slice(streamRe.lastIndex, endIdx);
+      streamRe.lastIndex = endIdx + 9;
+      if (/\/Filter\b/.test(dict)) { sawCompressed = true; continue; }
+      if (/BT[\s\r\n]/.test(body) && /ET/.test(body)) {
+        var piece = extractPdfTextFromContent(body);
+        if (piece) parts.push(piece);
+      }
+    }
+    var text = cleanExtractedText(parts.join('\n\n'));
+    var printable = text.replace(/[^\x20-\x7e\r\n\t]/g, '');
+    if (!text || printable.length < 20 || (printable.length / text.length) < 0.7) {
+      return { text: '', notice: PDF_COMPRESSED_NOTICE };
+    }
+    return {
+      text: text,
+      partial: sawCompressed,
+      notice: sawCompressed ? 'Note: some streams in this PDF were compressed and skipped — check the text below.' : ''
+    };
+  }
+
+  function setFileStatus(msg, cls) {
+    var el = $('#resumeFileStatus');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'dropzone-status' + (cls ? ' ' + cls : '');
+  }
+
+  function applyExtractedResume(file, text, extraNotice, extraCls) {
+    var resumeEl = $('#resume');
+    resumeEl.value = text;
+    resumeEl.dispatchEvent(new Event('input', { bubbles: true }));
+    var base = 'Loaded ' + file.name + ' (' + text.length.toLocaleString() + ' chars)';
+    setFileStatus(extraNotice ? base + ' — ' + extraNotice : base + '.', extraCls || 'ok');
+  }
+
+  function handleResumeFile(file) {
+    if (!file) return;
+    var name = file.name || 'resume';
+    var extMatch = name.toLowerCase().match(/\.([a-z0-9]+)$/);
+    var ext = extMatch ? extMatch[1] : '';
+
+    if (ext === 'txt' || ext === 'md') {
+      file.text().then(function (raw) {
+        var text = cleanExtractedText(raw);
+        if (!text) { setFileStatus(name + ' is empty.', 'warn'); return; }
+        applyExtractedResume(file, text);
+      }).catch(function () {
+        setFileStatus('Could not read ' + name + '. Try pasting the text below.', 'err');
+      });
+      return;
+    }
+
+    if (ext === 'rtf') {
+      file.text().then(function (raw) {
+        var text = rtfToText(raw);
+        if (!text) { setFileStatus('No readable text found in ' + name + '. Try pasting it below.', 'warn'); return; }
+        applyExtractedResume(file, text);
+      }).catch(function () {
+        setFileStatus('Could not read ' + name + '. Try pasting the text below.', 'err');
+      });
+      return;
+    }
+
+    if (ext === 'docx') {
+      setFileStatus('Reading ' + name + ' locally…', '');
+      file.arrayBuffer().then(extractDocxText).then(function (text) {
+        if (!text) { setFileStatus('No text found in ' + name + '. Try pasting it below.', 'warn'); return; }
+        applyExtractedResume(file, text);
+      }).catch(function (err) {
+        setFileStatus((err && err.message ? err.message : 'Could not read ' + name + '.') + ' (Nothing was uploaded.)', 'err');
+      });
+      return;
+    }
+
+    if (ext === 'pdf') {
+      setFileStatus('Checking ' + name + ' locally…', '');
+      file.arrayBuffer().then(extractPdfText).then(function (res) {
+        if (!res.text) {
+          setFileStatus(res.notice || PDF_COMPRESSED_NOTICE, 'warn');
+          return;
+        }
+        applyExtractedResume(file, res.text, res.notice, res.partial ? 'warn' : 'ok');
+      }).catch(function () {
+        setFileStatus(PDF_COMPRESSED_NOTICE, 'warn');
+      });
+      return;
+    }
+
+    setFileStatus('Unsupported file type ".' + (ext || '?') + '". Choose .txt, .md, .rtf, .docx or .pdf.', 'err');
+  }
+
   /* --------------------------------------------------------------- profile */
 
   function profile() {
@@ -298,6 +824,15 @@
   });
 
   $('#copyLetter').addEventListener('click', function () { copyText(lastLetter, this); });
+  $('#downloadLetterTxt').addEventListener('click', function () {
+    var stem = slugify(($('#lTitle').value || '') + ' ' + ($('#lCompany').value || ''), 'cover-letter');
+    downloadTextFile(lastLetter, (stem === 'cover-letter' ? 'cover-letter' : 'cover-letter-' + stem) + '.txt', this);
+  });
+  $('#downloadLetterDoc').addEventListener('click', function () {
+    var title = ($('#lTitle').value.trim() ? 'Cover Letter - ' + $('#lTitle').value.trim() : 'Cover Letter');
+    var stem = slugify(($('#lTitle').value || '') + ' ' + ($('#lCompany').value || ''), 'cover-letter');
+    downloadDocFile(lastLetter, (stem === 'cover-letter' ? 'cover-letter' : 'cover-letter-' + stem) + '.doc', title, this);
+  });
 
   /* ------------------------------------------------------ selection criteria */
 
@@ -338,6 +873,9 @@
   });
 
   $('#copyCriteria').addEventListener('click', function () { copyText(lastCriteria, this); });
+  $('#downloadCriteriaTxt').addEventListener('click', function () {
+    downloadTextFile(lastCriteria, 'selection-criteria.txt', this);
+  });
 
   /* ------------------------------------------------------------------ queue */
 
@@ -714,10 +1252,41 @@
 
   /* ------------------------------------------------------------------- boot */
 
+  var resumeFileInput = $('#resumeFile');
+  var resumeDropzone = $('#resumeDropzone');
+  if (resumeFileInput) {
+    resumeFileInput.addEventListener('change', function () {
+      var f = resumeFileInput.files && resumeFileInput.files[0];
+      if (f) handleResumeFile(f);
+      resumeFileInput.value = '';
+    });
+  }
+  if (resumeDropzone) {
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      resumeDropzone.addEventListener(ev, function (e) {
+        e.preventDefault();
+        resumeDropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'dragend'].forEach(function (ev) {
+      resumeDropzone.addEventListener(ev, function () {
+        resumeDropzone.classList.remove('dragover');
+      });
+    });
+    resumeDropzone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      resumeDropzone.classList.remove('dragover');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleResumeFile(f);
+    });
+  }
+
   $('#saveProfile').addEventListener('click', saveProfile);
   $('#clearProfile').addEventListener('click', function () {
     ['#name', '#email', '#phone', '#resume', '#years', '#minsal'].forEach(function (s) { $(s).value = ''; });
     $('#remote').checked = false; $('#sponsor').checked = false;
+    if (resumeFileInput) resumeFileInput.value = '';
+    setFileStatus('', '');
     try { localStorage.removeItem(STORE); } catch (e) { /* nothing to remove */ }
     $('#profileState').textContent = 'Cleared.';
   });

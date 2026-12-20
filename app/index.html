@@ -74,6 +74,28 @@
     margin-bottom:.85rem; padding:.75rem .9rem; border-radius:10px;
     background:var(--accent-soft); border:1px solid var(--line); box-shadow:none; }
   .sample-row p { margin:0; font-size:.88rem; color:var(--ink); }
+
+  /* Resume file dropzone (100% browser-local) */
+  .dropzone { position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:.6rem; padding:.8rem .95rem; margin-bottom:.75rem; border-radius:10px;
+    border:1.5px dashed var(--line); background:var(--bg); cursor:pointer;
+    transition:border-color 150ms ease, background 150ms ease; }
+  .dropzone:hover, .dropzone.dragover { border-color:var(--accent); background:var(--accent-soft); }
+  .dropzone:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+  .dropzone-copy { display:flex; flex-direction:column; gap:.1rem; min-width:0; flex:1 1 200px; }
+  .dropzone-copy strong { font-size:.92rem; color:var(--ink); }
+  .dropzone-copy span { font-size:.8rem; color:var(--soft); }
+  .dropzone-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; clip:rect(0 0 0 0); }
+  .dropzone-btn { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:0 1rem; border-radius:8px; font-weight:650; font-size:.88rem;
+    background:var(--panel); color:var(--ink); border:1px solid var(--line); cursor:pointer; white-space:nowrap; }
+  .dropzone-status { margin:0 0 .75rem; font-size:.84rem; color:var(--soft); overflow-wrap:anywhere; }
+  .dropzone-status.ok { color:var(--pass); }
+  .dropzone-status.warn { color:var(--warn); background:var(--warn-bg); border:1px solid var(--warn);
+    border-radius:8px; padding:.55rem .75rem; }
+  .dropzone-status.err { color:var(--block); background:var(--block-bg); border:1px solid var(--block);
+    border-radius:8px; padding:.55rem .75rem; }
+  .dropzone-status:empty { display:none; }
   main { padding:1.5rem 1.25rem 4rem; }
   [role=tabpanel][hidden] { display:none !important; }
 
@@ -243,7 +265,7 @@
   @media (prefers-reduced-motion: reduce) {
     /* The material stays; only the movement goes. Someone who asked for
        less motion did not ask for a flatter page. */
-    button, .tabs button, textarea, input, select { transition: none; }
+    button, .tabs button, textarea, input, select, .dropzone { transition: none; }
     button:hover, button:active { transform: none; }
   }
 
@@ -256,6 +278,33 @@
   .foot-note { margin:0; max-width:52ch; }
   @media (max-width:640px) {
     .tabs button { padding:.5rem .8rem; min-height:44px; font-size:.84rem; }
+  }
+  @media (max-width:420px) {
+    .suite-bar-inner { padding:0 .75rem; }
+    header { padding:.95rem .75rem 0; }
+    main { padding:1rem .75rem 3rem; }
+    aside.wrap { padding:0 .75rem !important; }
+    .site-footer { padding:1.4rem .75rem 2rem; }
+    .card { padding:.85rem; }
+    .tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; padding:0 0 .75rem; }
+    .tabs button { width:100%; min-width:0; min-height:44px; padding:.45rem .55rem; font-size:.82rem;
+      white-space:normal; line-height:1.2; text-align:center; }
+    .tabs button:last-child:nth-child(odd) { grid-column:1 / -1; }
+    .sample-row { flex-direction:column; align-items:stretch; padding:.7rem .75rem; }
+    .sample-row button { width:100%; min-height:44px; height:auto; padding:.55rem .8rem; line-height:1.25; }
+    .dropzone { flex-direction:column; align-items:stretch; padding:.75rem; }
+    .dropzone-copy { flex:0 0 auto; }
+    .dropzone-btn { width:100%; min-height:44px; }
+    .row { grid-template-columns:1fr; gap:.6rem; }
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .qrow { grid-template-columns:1fr; gap:.55rem; }
+    .qrow button { width:100%; }
+    input[type=number], input[type=text], select, textarea { max-width:100%; min-width:0; font-size:16px; }
+    .actions { flex-direction:column; align-items:stretch; gap:.5rem; margin:1rem 0; }
+    .actions button { width:100%; min-height:44px; }
+    .doc, .finding, .blockers li, .note, .src, .resource-links, .verdict, .card { overflow-wrap:anywhere; }
+    .readiness { margin-left:0; margin-top:.35rem; display:inline-block; }
+    .foot-links { gap:.5rem .9rem; }
   }
 </style>
 </head>
@@ -300,6 +349,15 @@
         <p><strong>New here?</strong> Try it in one click with a sample Network Engineer resume and job ad.</p>
         <button type="button" class="ghost" id="loadSampleBtn">Load sample Network Engineer resume + JD</button>
       </div>
+      <label class="dropzone" id="resumeDropzone" for="resumeFile">
+        <input type="file" id="resumeFile" class="dropzone-input" accept=".txt,.md,.rtf,.docx,.pdf" />
+        <span class="dropzone-copy">
+          <strong>Drop your resume file here, or choose a file</strong>
+          <span>.txt, .md, .rtf, .docx or .pdf — read locally in your browser, never uploaded</span>
+        </span>
+        <span class="dropzone-btn" aria-hidden="true">Choose file</span>
+      </label>
+      <p class="dropzone-status" id="resumeFileStatus" role="status" aria-live="polite"></p>
       <label for="resume">Your resume, as text</label>
       <textarea id="resume" class="tall" placeholder="Open your resume PDF, select all, copy, paste here…"></textarea>
       <p class="note" style="margin-top:.6rem">
@@ -391,7 +449,9 @@
       <label for="lJob" style="margin-top:.8rem">The job advertisement</label>
       <textarea id="lJob" placeholder="Paste the ad — the required skills are read from it"></textarea>
       <div class="actions"><button id="runLetter">Draft the letter</button>
-        <button class="ghost" id="copyLetter">Copy</button></div>
+        <button class="ghost" id="copyLetter">Copy</button>
+        <button class="ghost" id="downloadLetterTxt">Download .txt</button>
+        <button class="ghost" id="downloadLetterDoc">Download .doc</button></div>
       <p class="note">Every sentence about your experience is built from a line that is already in
          your resume, and the letter shows you which. Where there is nothing to build from, you get
          a marked blank rather than an invented claim — that is the part you have to write, and it
@@ -416,7 +476,8 @@
           </select></div>
       </div>
       <div class="actions"><button id="runCriteria">Draft STAR responses</button>
-        <button class="ghost" id="copyCriteria">Copy all</button></div>
+        <button class="ghost" id="copyCriteria">Copy all</button>
+        <button class="ghost" id="downloadCriteriaTxt">Download .txt</button></div>
     </div>
     <div id="criteriaOut"></div>
   </section>
