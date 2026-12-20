@@ -49,7 +49,7 @@
   .skip-link { position:absolute; left:-9999px; top:0; z-index:200; background:#2fb5a6; color:#061318; font-weight:700; padding:.65rem 1rem; text-decoration:none; border-radius:0 0 8px 0; }
   .skip-link:focus-visible { left:0; outline:2px solid #fff; outline-offset:-2px; }
   .suite-bar { background:#0a101d; border-bottom:1px solid rgba(223,240,255,.12); }
-  .suite-bar-inner { max-width:1100px; margin:0 auto; padding:0 .75rem; min-height:38px; display:flex; align-items:center; gap:.25rem; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; white-space:nowrap; }
+  .suite-bar-inner { max-width:1100px; margin:0 auto; padding:0 1.25rem; min-height:38px; display:flex; align-items:center; justify-content:flex-start; gap:.25rem; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; white-space:nowrap; }
   .suite-bar-inner::-webkit-scrollbar { display:none; }
   .suite-bar a { flex:0 0 auto; display:inline-flex; align-items:center; min-height:36px; padding:0 .7rem; border-radius:999px; font-size:.82rem; font-weight:600; color:#c7d8ea; text-decoration:none; transition:background 150ms ease, color 150ms ease; }
   .suite-bar a:hover { color:#fff; background:rgba(223,240,255,.1); }
@@ -58,28 +58,21 @@
   @media (max-width:640px) { .suite-bar a { min-height:44px; padding:0 .8rem; } }
   main:focus { outline:none; }
   header { background:#0b1020; color:#fff; padding:1.2rem 1.25rem 0; }
-  .hero-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem 1rem; margin-bottom:.5rem; }
-  .hero-badges { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
-  .trust-badge { display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; font-weight:700;
-    color:#052e16; background:#86efac; border-radius:999px; padding:.22rem .65rem; white-space:nowrap; }
-  .academy-pill { display:inline-flex; align-items:center; font-size:.78rem; font-weight:600;
-    color:#e0e7ff; background:rgba(165,180,252,.18); border:1px solid rgba(165,180,252,.4);
-    border-radius:999px; padding:.22rem .65rem; text-decoration:none; white-space:nowrap; }
-  .academy-pill:hover { background:rgba(165,180,252,.28); }
+  .hero-bar { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem 1rem; margin-bottom:.35rem; }
+  .trust-line { margin:0; font-size:.84rem; color:rgba(255,255,255,.7); }
   header h1 { margin:0; font-size:clamp(1.45rem,1.2rem+1.2vw,1.95rem); letter-spacing:-.02em; }
-  header p { margin:.25rem 0 .9rem; color:rgba(255,255,255,.78); max-width:68ch; font-size:.94rem; }
+  header p { margin:.25rem 0 .85rem; color:rgba(255,255,255,.78); max-width:68ch; font-size:.94rem; }
 
-  /* Tabs: clean segmented pill bar; horizontal scroll on narrow screens instead of a 5-row wall */
-  .tabs { display:flex; gap:.35rem; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
-    scrollbar-width:thin; padding:0 0 .65rem; }
+  /* Tabs: clean wrapping flat tabs so all 11 stay visible without horizontal scrollbars */
+  .tabs { display:flex; gap:.35rem; flex-wrap:wrap; padding:0 0 .75rem; }
   .tabs button { flex:0 0 auto; background:rgba(255,255,255,.06); color:rgba(255,255,255,.82);
-    border:1px solid rgba(255,255,255,.12); border-radius:999px; padding:.45rem .9rem;
-    min-height:40px; font-weight:600; font-size:.86rem; white-space:nowrap; cursor:pointer; }
+    border:1px solid rgba(255,255,255,.16); border-radius:8px; padding:.4rem .75rem;
+    min-height:38px; font-weight:600; font-size:.83rem; white-space:nowrap; cursor:pointer; box-shadow:none; }
   .tabs button:hover { color:#fff; background:rgba(255,255,255,.14); }
-  .tabs button[aria-selected="true"] { color:#0b1020; background:#a5b4fc; border-color:#a5b4fc; }
+  .tabs button[aria-selected="true"] { color:#061318; background:#2fb5a6; border-color:#2fb5a6; }
   .sample-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem;
     margin-bottom:.85rem; padding:.75rem .9rem; border-radius:10px;
-    background:var(--accent-soft); border:1px solid var(--line); }
+    background:var(--accent-soft); border:1px solid var(--line); box-shadow:none; }
   .sample-row p { margin:0; font-size:.88rem; color:var(--ink); }
   main { padding:1.5rem 1.25rem 4rem; }
   [role=tabpanel][hidden] { display:none !important; }
@@ -97,8 +90,8 @@
     background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; }
   .check { display:flex; align-items:center; gap:.5rem; font-size:.9rem; margin-top:.6rem; min-height:44px; }
   .check input { width:20px; height:20px; }
-  button { min-height:46px; padding:.6rem 1.2rem; font:inherit; font-weight:650; cursor:pointer;
-    background:var(--accent); color:#fff; border:0; border-radius:9px; }
+  button { height:44px; min-height:44px; padding:0 1.15rem; font:inherit; font-weight:650; cursor:pointer;
+    background:var(--accent); color:#fff; border:1px solid var(--accent); border-radius:10px; box-shadow:none; }
   @media (prefers-color-scheme: dark) { button { color:#0b1020; } }
   button.ghost { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
   .actions { display:flex; gap:.6rem; flex-wrap:wrap; margin:1.25rem 0; align-items:center; }
@@ -211,62 +204,41 @@
     }
   }
 
-  /* The header gradient is what gives the glass something to blur. */
-  header {
-    background:
-      radial-gradient(1000px 400px at 10% -10%, #12404a 0%, transparent 60%),
-      radial-gradient(800px 380px at 90% 0%, #0f766e 0%, transparent 55%),
-      #0b1020;
-  }
-
+  /* Flat, calm surfaces with crisp 1px borders */
   .tabs button {
-    border-radius: 12px 12px 0 0;
-    transition: background 200ms var(--ease), color 200ms var(--ease);
-  }
-  .tabs button[aria-selected="true"] {
-    background: var(--glass-bg);
-    color: #fff;
-  }
-  @supports (backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px)) {
-    .tabs button[aria-selected="true"] {
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
-      background: rgba(255,255,255,.16);
-    }
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
   .card {
-    border-radius: 20px;
-    box-shadow: var(--clay);
-    border: 1px solid var(--glass-brd);
+    border-radius: 10px;
+    box-shadow: none;
+    border: 1px solid var(--line);
   }
 
   button {
-    border-radius: 14px;
-    box-shadow: var(--clay);
-    transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    border-radius: 10px;
+    box-shadow: none;
+    transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
   }
-  button:hover { transform: translateY(-1px); }
-  /* The squish. The whole reason clay is worth having on a pressable
-     thing is that the surface has to give. */
-  button:active { transform: scale(.97); box-shadow: var(--clay-press); }
+  button:hover { opacity: .92; }
+  button:active { opacity: .85; }
 
   textarea, input[type=number], input[type=text], select {
-    box-shadow: var(--soft-inset);
-    transition: box-shadow 180ms var(--ease), border-color 180ms var(--ease);
+    box-shadow: none;
+    transition: border-color 150ms ease;
   }
 
-  /* Focus stays a real, high-contrast ring. Soft UI's failure mode is a
-     focus state you cannot see, and a keyboard user then cannot use the
-     page at all — no amount of material is worth that. */
   :focus-visible {
-    outline: 3px solid #0f766e;
+    outline: 2px solid #0f766e;
     outline-offset: 2px;
   }
   @media (prefers-color-scheme: dark) { :focus-visible { outline-color: #2fb5a6; } }
 
-  .verdict, .finding, .qrow, .stat, .doc { border-radius: 16px; box-shadow: var(--clay); }
-  .chip { box-shadow: var(--soft-inset); }
+  .verdict, .finding, .qrow, .stat, .doc { border-radius: 10px; box-shadow: none; }
+  .chip { box-shadow: none; }
+  .resource-links { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .85rem; padding:0 0 1.5rem; font-size:.88rem; color:var(--soft); }
+  .resource-links a { color:var(--ink); text-decoration:none; font-weight:600; }
+  .resource-links a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
 
   @media (prefers-reduced-motion: reduce) {
     /* The material stays; only the movement goes. Someone who asked for
@@ -302,10 +274,7 @@
 <header><div class="wrap">
   <div class="hero-bar">
     <h1>JobPilot</h1>
-    <div class="hero-badges">
-      <span class="trust-badge">100% Local · Never Uploaded</span>
-      <a class="academy-pill" href="https://academy.tapaswibaskota.com.np/ccna/" rel="noopener">Close IT/CCNA gaps →</a>
-    </div>
+    <p class="trust-line">Local-only · runs in your browser · never uploaded</p>
   </div>
   <p>Match your resume to a job ad, preview ATS gaps, draft tailored cover letters &amp; STAR criteria, and manage your queue — no account, no upload.</p>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -569,14 +538,14 @@
 
 </main>
 
-<aside class="wrap" aria-label="Career packs and IT resources" style="padding:0 1.25rem 2rem;">
-  <div class="sample-row" style="margin-bottom:0;">
-    <p><strong>Level up your next application:</strong> Want ready-to-use Australian IT / APS STAR selection-criteria templates? Closing networking or security gaps?</p>
-    <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
-      <a class="academy-pill" style="color:var(--ink);background:var(--panel);border-color:var(--line);min-height:40px;padding:.35rem .85rem;" href="mailto:tapaswibaskota@outlook.com?subject=JobPilot%20STAR%20Template%20Pack">STAR template pack early access →</a>
-      <a class="academy-pill" style="color:var(--ink);background:var(--panel);border-color:var(--line);min-height:40px;padding:.35rem .85rem;" href="https://academy.tapaswibaskota.com.np/" rel="noopener">Free CCNA &amp; Security+ paths →</a>
-      <a class="academy-pill" style="color:var(--ink);background:var(--panel);border-color:var(--line);min-height:40px;padding:.35rem .85rem;" href="https://tapaswibaskota.com.np/services" rel="noopener">IT consulting services →</a>
-    </div>
+<aside class="wrap" aria-label="Career packs and IT resources" style="padding:0 1.25rem;">
+  <div class="resource-links">
+    <span>Resources:</span>
+    <a href="mailto:tapaswibaskota@outlook.com?subject=JobPilot%20STAR%20Template%20Pack">STAR template pack early access</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://academy.tapaswibaskota.com.np/" rel="noopener">Free CCNA &amp; Security+ paths</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://tapaswibaskota.com.np/services" rel="noopener">IT consulting services</a>
   </div>
 </aside>
 
