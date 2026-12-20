@@ -49,21 +49,30 @@
   .skip-link { position:absolute; left:-9999px; top:0; z-index:200; background:#a5b4fc; color:#0b1020; font-weight:700; padding:.65rem 1rem; text-decoration:none; border-radius:0 0 8px 0; }
   .skip-link:focus-visible { left:0; outline:2px solid #fff; outline-offset:-2px; }
   main:focus { outline:none; }
-  header { background:#0b1020; color:#fff; padding:1.75rem 1.25rem 0; }
-  header h1 { margin:0; font-size:clamp(1.5rem,1.2rem+1.4vw,2.1rem); letter-spacing:-.02em; }
-  header p { margin:.5rem 0 1.1rem; color:rgba(255,255,255,.75); max-width:64ch; }
+  header { background:#0b1020; color:#fff; padding:1.2rem 1.25rem 0; }
+  .hero-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem 1rem; margin-bottom:.5rem; }
+  .hero-badges { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+  .trust-badge { display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; font-weight:700;
+    color:#052e16; background:#86efac; border-radius:999px; padding:.22rem .65rem; white-space:nowrap; }
+  .academy-pill { display:inline-flex; align-items:center; font-size:.78rem; font-weight:600;
+    color:#e0e7ff; background:rgba(165,180,252,.18); border:1px solid rgba(165,180,252,.4);
+    border-radius:999px; padding:.22rem .65rem; text-decoration:none; white-space:nowrap; }
+  .academy-pill:hover { background:rgba(165,180,252,.28); }
+  header h1 { margin:0; font-size:clamp(1.45rem,1.2rem+1.2vw,1.95rem); letter-spacing:-.02em; }
+  header p { margin:.25rem 0 .9rem; color:rgba(255,255,255,.78); max-width:68ch; font-size:.94rem; }
 
-  /* Tabs */
-  /* Eleven tabs overflow a laptop viewport. Horizontal scroll hid the first
-     one entirely once a later tab was selected — a section you cannot see is
-     a section you do not know exists. Wrapping costs a row of height and
-     keeps every tab reachable without a gesture. */
-  .tabs { display:flex; gap:.15rem; flex-wrap:wrap; }
-  .tabs button { background:transparent; color:rgba(255,255,255,.78); border:0;
-    border-bottom:3px solid transparent; border-radius:0; padding:.75rem 1rem;
-    min-height:48px; font-weight:600; font-size:.94rem; white-space:nowrap; cursor:pointer; }
-  .tabs button:hover { color:#fff; }
-  .tabs button[aria-selected="true"] { color:#fff; border-bottom-color:#a5b4fc; }
+  /* Tabs: clean segmented pill bar; horizontal scroll on narrow screens instead of a 5-row wall */
+  .tabs { display:flex; gap:.35rem; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin; padding:0 0 .65rem; }
+  .tabs button { flex:0 0 auto; background:rgba(255,255,255,.06); color:rgba(255,255,255,.82);
+    border:1px solid rgba(255,255,255,.12); border-radius:999px; padding:.45rem .9rem;
+    min-height:40px; font-weight:600; font-size:.86rem; white-space:nowrap; cursor:pointer; }
+  .tabs button:hover { color:#fff; background:rgba(255,255,255,.14); }
+  .tabs button[aria-selected="true"] { color:#0b1020; background:#a5b4fc; border-color:#a5b4fc; }
+  .sample-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem;
+    margin-bottom:.85rem; padding:.75rem .9rem; border-radius:10px;
+    background:var(--accent-soft); border:1px solid var(--line); }
+  .sample-row p { margin:0; font-size:.88rem; color:var(--ink); }
   main { padding:1.5rem 1.25rem 4rem; }
   [role=tabpanel][hidden] { display:none !important; }
 
@@ -266,32 +275,33 @@
   .foot-links a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
   .foot-note { margin:0; max-width:52ch; }
   @media (max-width:640px) {
-    .tabs button { padding:.6rem .75rem; min-height:44px; font-size:.88rem; }
+    .tabs button { padding:.5rem .8rem; min-height:44px; font-size:.84rem; }
   }
 </style>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
 <header><div class="wrap">
-  <h1>JobPilot</h1>
-  <p>Match a job against your resume, see what an applicant tracking system will miss, draft a
-     cover letter and selection criteria from your own achievements, and work through a queue of
-     applications. Everything runs on this device: your resume and the jobs you paste are never
-     uploaded, there is no account, and no text is sent to a model. The only thing that leaves
-     this page is an anonymous page-view count through Cloudflare Web Analytics, which sets no
-     cookies and cannot identify you.</p>
+  <div class="hero-bar">
+    <h1>JobPilot</h1>
+    <div class="hero-badges">
+      <span class="trust-badge">100% Local · Never Uploaded</span>
+      <a class="academy-pill" href="https://academy.tapaswibaskota.com.np/ccna/" rel="noopener">Close IT/CCNA gaps →</a>
+    </div>
+  </div>
+  <p>Match your resume to a job ad, preview ATS gaps, draft tailored cover letters &amp; STAR criteria, and manage your queue — no account, no upload.</p>
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" id="t-profile"  aria-controls="p-profile"  aria-selected="true">Your profile</button>
-    <button role="tab" id="t-match"    aria-controls="p-match"    aria-selected="false">Check one job</button>
-    <button role="tab" id="t-ats"      aria-controls="p-ats"      aria-selected="false">ATS check</button>
-    <button role="tab" id="t-letter"   aria-controls="p-letter"   aria-selected="false">Cover letter</button>
-    <button role="tab" id="t-criteria" aria-controls="p-criteria" aria-selected="false">Selection criteria</button>
-    <button role="tab" id="t-queue"    aria-controls="p-queue"    aria-selected="false">Apply in bulk</button>
-    <button role="tab" id="t-tailor"   aria-controls="p-tailor"   aria-selected="false">Tailor resume</button>
-    <button role="tab" id="t-interview" aria-controls="p-interview" aria-selected="false">Interview prep</button>
-    <button role="tab" id="t-followup" aria-controls="p-followup" aria-selected="false">Follow up</button>
-    <button role="tab" id="t-answers"  aria-controls="p-answers"  aria-selected="false">Screening answers</button>
-    <button role="tab" id="t-find"     aria-controls="p-find"     aria-selected="false">Find jobs</button>
+    <button role="tab" id="t-profile"   aria-controls="p-profile"   aria-selected="true">1. Profile</button>
+    <button role="tab" id="t-match"     aria-controls="p-match"     aria-selected="false">2. Match job</button>
+    <button role="tab" id="t-ats"       aria-controls="p-ats"       aria-selected="false">3. ATS check</button>
+    <button role="tab" id="t-letter"    aria-controls="p-letter"    aria-selected="false">4. Cover letter</button>
+    <button role="tab" id="t-criteria"  aria-controls="p-criteria"  aria-selected="false">5. Criteria</button>
+    <button role="tab" id="t-queue"     aria-controls="p-queue"     aria-selected="false">6. Bulk queue</button>
+    <button role="tab" id="t-tailor"    aria-controls="p-tailor"    aria-selected="false">7. Tailor</button>
+    <button role="tab" id="t-interview" aria-controls="p-interview" aria-selected="false">8. Interview</button>
+    <button role="tab" id="t-followup"  aria-controls="p-followup"  aria-selected="false">9. Follow up</button>
+    <button role="tab" id="t-answers"   aria-controls="p-answers"   aria-selected="false">10. Answers</button>
+    <button role="tab" id="t-find"      aria-controls="p-find"      aria-selected="false">11. Find jobs</button>
   </nav>
 </div></header>
 
@@ -299,6 +309,10 @@
 
   <section role="tabpanel" id="p-profile" aria-labelledby="t-profile">
     <div class="card">
+      <div class="sample-row">
+        <p><strong>New here?</strong> Try it in one click with a sample Network Engineer resume and job ad.</p>
+        <button type="button" class="ghost" id="loadSampleBtn">Load sample Network Engineer resume + JD</button>
+      </div>
       <label for="resume">Your resume, as text</label>
       <textarea id="resume" class="tall" placeholder="Open your resume PDF, select all, copy, paste here…"></textarea>
       <p class="note" style="margin-top:.6rem">
@@ -552,5 +566,53 @@
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script>
+  (function () {
+    var btn = document.getElementById('loadSampleBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var fields = {
+        name: 'Aarav Shrestha (Sample)',
+        email: 'aarav.sample@example.com',
+        phone: '+61 400 123 456',
+        years: '3',
+        minsal: '85000',
+        resume: [
+          'Aarav Shrestha — Network & Systems Support Engineer (CCNA, AZ-900)',
+          '3 years supporting Cisco switches, VLANs, 802.1Q trunks, OSPF, DHCP/DNS, firewalls, and Microsoft 365 / Entra ID.',
+          '',
+          'Experience:',
+          '- Configured and troubleshot VLAN segmentation, EtherChannel, and STP across 40+ access switches.',
+          '- Automated router backup checks and ping/SNMP alerts using Python and Bash.',
+          '- Resolved L2/L3 connectivity faults, DNS/DHCP scopes, and site-to-site IPsec VPN incidents.',
+          '- Managed Windows Server, Active Directory, Intune MDM, and Veeam backup verification.',
+          '',
+          'Certifications: CCNA (200-301), Microsoft AZ-900'
+        ].join('\n'),
+        job: [
+          'Network Engineer — Sydney / Hybrid',
+          'Requirements:',
+          '- 3+ years experience in enterprise networking (CCNA or equivalent)',
+          '- Hands-on with Cisco switching/routing, VLANs, OSPF, BGP, DHCP, DNS, and firewalls',
+          '- Strong troubleshooting of TCP/IP, IPsec VPN, and wireless infrastructure',
+          '- Exposure to Python automation, Linux, or cloud networking (Azure/AWS) is a plus',
+          '- Salary: $90,000 - $115,000 + super'
+        ].join('\n'),
+        jyears: '3',
+        jmin: '90000',
+        jmax: '115000',
+        jloc: 'Sydney, NSW'
+      };
+      Object.keys(fields).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.value = fields[id];
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      var st = document.getElementById('profileState');
+      if (st) st.textContent = 'Sample loaded — click "2. Match job" then "Check this job".';
+    });
+  })();
+</script>
 </body>
 </html>
