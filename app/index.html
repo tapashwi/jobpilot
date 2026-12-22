@@ -592,6 +592,7 @@
       <label class="check"><input type="checkbox" id="fRemote" checked /> Include the remote-only boards</label>
       <div class="actions"><button id="runFind">Search and gate</button>
         <button class="ghost" id="exportQueue2">Export the queue</button></div>
+      <p class="note" style="margin-top:.75rem">Want to capture jobs while browsing SEEK, Indeed, or LinkedIn? Load the companion browser extension from the <a href="https://github.com/tapashwi/jobpilot#extension" rel="noopener">JobPilot repo (`extension/` folder)</a> via Chrome &rarr; Extensions &rarr; Load unpacked.</p>
     </div>
     <div id="findOut"></div>
   </section>
@@ -668,7 +669,14 @@
         el.dispatchEvent(new Event('input', { bubbles: true }));
       });
       var st = document.getElementById('profileState');
-      if (st) st.textContent = 'Sample loaded — click "2. Match job" then "Check this job".';
+      if (st) {
+        st.innerHTML = 'Sample loaded. <button type="button" class="ghost" style="padding:0.25rem 0.6rem;margin-left:0.4rem" id="goMatchBtn">Go to 2. Match job &rarr;</button>';
+        var go = document.getElementById('goMatchBtn');
+        if (go) go.addEventListener('click', function () {
+          var t = document.getElementById('t-match');
+          if (t) t.click();
+        });
+      }
     });
   })();
 </script>
