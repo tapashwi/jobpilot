@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="JobPilot — free, private job application assistant" />
 <meta name="twitter:description" content="Check a job against your resume, find what an ATS will miss, draft a cover letter from your own achievements, and apply in bulk. Nothing is uploaded." />
 <meta name="twitter:image" content="https://explainer.tapaswibaskota.com.np/brand/banner-2048x1152.png" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JobPilot","url":"https://jobpilot.tapaswibaskota.com.np/","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"},"description":"Privacy-first job application assistant. Matches your resume against a job, checks what an applicant tracking system will miss, drafts tailored cover letters and selection criteria, and applies in bulk. Runs entirely in the browser with no account and no upload.","featureList":["Resume-to-job matching with hard gates","ATS compatibility check","Tailored cover letters built from your own achievements","STAR selection criteria responses","Interview preparation","Bulk application queue"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JobPilot","url":"https://jobpilot.tapaswibaskota.com.np/","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"},"description":"Privacy-first job application assistant. Matches your resume against a job, checks what an applicant tracking system will miss, drafts tailored cover letters and selection criteria, and applies in bulk. Runs entirely in the browser with no account and no upload.","publisher":{"@type":"Organization","name":"Clear Explainer","sameAs":["https://www.youtube.com/@ClearExplainer-01","https://www.instagram.com/clear.explainer/","https://www.facebook.com/profile.php?id=1217098084825386","https://www.tiktok.com/@clear.explainer","https://www.linkedin.com/in/tapaswibaskota","https://github.com/tapashwi"]},"featureList":["Resume-to-job matching with hard gates","ATS compatibility check","Tailored cover letters built from your own achievements","STAR selection criteria responses","Interview preparation","Bulk application queue"]}</script>
 <!-- Cloudflare Web Analytics: cookieless, sets nothing on the visitor's
      machine and needs no consent banner, which is the only kind of
      measurement that belongs on a page selling itself as privacy-first.
@@ -621,6 +621,7 @@
       <a href="https://tapaswibaskota.com.np/" rel="noopener">Portfolio</a>
     </nav>
   </div>
+  <nav aria-label="Follow Clear Explainer" style="display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;padding:0 1.25rem 1.5rem"><a href="https://www.youtube.com/@ClearExplainer-01" target="_blank" rel="noopener noreferrer" aria-label="YouTube" data-ga-event="social_click" data-network="youtube">YouTube</a> <a href="https://www.instagram.com/clear.explainer/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-ga-event="social_click" data-network="instagram">Instagram</a> <a href="https://www.facebook.com/profile.php?id=1217098084825386" target="_blank" rel="noopener noreferrer" aria-label="Facebook" data-ga-event="social_click" data-network="facebook">Facebook</a> <a href="https://www.tiktok.com/@clear.explainer" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-ga-event="social_click" data-network="tiktok">TikTok</a> <a href="https://www.linkedin.com/in/tapaswibaskota" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-ga-event="social_click" data-network="linkedin">LinkedIn</a> <a href="https://github.com/tapashwi" target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-ga-event="social_click" data-network="github">GitHub</a></nav>
 </footer>
 
 <script src="engine.js"></script>
@@ -680,5 +681,7 @@
     });
   })();
 </script>
+<!-- Social click event hook only: no GA4 loader on JobPilot. Privacy-first, no-upload product; tracking needs owner approval + privacy copy change. See Bootstrap docs/ops/social-ga4-setup.md -->
+<script>document.addEventListener('click',function(e){var a=e.target.closest('[data-ga-event]');if(!a||typeof gtag!=='function')return;gtag('event',a.getAttribute('data-ga-event'),{network:a.getAttribute('data-network')||'',link_url:a.href||'',page_path:location.pathname});});</script>
 </body>
 </html>
