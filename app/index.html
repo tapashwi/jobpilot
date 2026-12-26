@@ -226,24 +226,60 @@
     }
   }
 
-  /* Flat, calm surfaces with crisp 1px borders */
-  .tabs button {
-    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  /* Flat, calm surfaces with crisp 1px borders + cohesive pure-CSS motion */
+  body {
+    background-image: radial-gradient(rgba(15, 23, 42, .055) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image: radial-gradient(rgba(232, 236, 245, .05) 1px, transparent 1px);
+    }
+  }
+  header {
+    background-image: radial-gradient(ellipse 65% 95% at 88% 0%, rgba(47, 181, 166, .16), transparent 68%);
+  }
+
+  .tabs button {
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms var(--ease);
+  }
+  .tabs button:active { transform: scale(.97); }
 
   .card {
     border-radius: 10px;
     box-shadow: none;
     border: 1px solid var(--line);
+    transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
   }
 
   button {
     border-radius: 10px;
     box-shadow: none;
-    transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 140ms var(--ease), box-shadow 160ms var(--ease);
   }
-  button:hover { opacity: .92; }
-  button:active { opacity: .85; }
+  button:hover { opacity: .94; }
+  button:active { opacity: .88; transform: scale(.97); }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px -6px rgba(15, 118, 110, .42); }
+    button.ghost:hover { box-shadow: 0 4px 10px -6px rgba(15, 23, 42, .2); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+    button:active { transform: translateY(0) scale(.97); box-shadow: none; }
+    .tabs button:hover { transform: translateY(-1px); }
+    .tabs button:active { transform: translateY(0) scale(.97); }
+    .finding:hover, .qrow:hover, .stat:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+      box-shadow: 0 8px 20px -14px rgba(15, 23, 42, .22);
+    }
+    .dropzone:hover { transform: translateY(-1px); }
+  }
+
+  .finding, .qrow, .stat {
+    transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+  .dropzone {
+    transition: border-color 150ms ease, background 150ms ease, transform 180ms var(--ease);
+  }
 
   textarea, input[type=number], input[type=text], select {
     box-shadow: none;
@@ -259,14 +295,71 @@
   .verdict, .finding, .qrow, .stat, .doc { border-radius: 10px; box-shadow: none; }
   .chip { box-shadow: none; }
   .resource-links { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .85rem; padding:0 0 1.5rem; font-size:.88rem; color:var(--soft); }
-  .resource-links a { color:var(--ink); text-decoration:none; font-weight:600; }
+  .resource-links a { color:var(--ink); text-decoration:none; font-weight:600; transition: color 150ms ease; }
   .resource-links a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+
+  @keyframes jp-scroll-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes jp-panel-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes jp-view-reveal {
+    from { opacity: .68; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [role="tabpanel"]:not([hidden]) {
+      animation: jp-panel-in 260ms var(--ease) both;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2.5px;
+        z-index: 300;
+        pointer-events: none;
+        background: linear-gradient(90deg, var(--accent), #5eead4);
+        transform-origin: left center;
+        transform: scaleX(0);
+        will-change: transform;
+        animation: jp-scroll-progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+
+    @supports (animation-timeline: view()) {
+      main .card + .card,
+      main .finding,
+      main .qrow,
+      .resource-links,
+      .site-footer > .wrap {
+        animation: jp-view-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 24%;
+      }
+    }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     /* The material stays; only the movement goes. Someone who asked for
        less motion did not ask for a flatter page. */
-    button, .tabs button, textarea, input, select, .dropzone { transition: none; }
-    button:hover, button:active { transform: none; }
+    body::before { display: none; }
+    button, .tabs button, .card, .finding, .qrow, .stat, textarea, input, select, .dropzone, .suite-bar a, .resource-links a, .foot-links a { transition: none; }
+    button:hover, button:active, .tabs button:hover, .tabs button:active, .finding:hover, .qrow:hover, .stat:hover, .dropzone:hover { transform: none; box-shadow: none; }
+    [role="tabpanel"]:not([hidden]),
+    main .card + .card,
+    main .finding,
+    main .qrow,
+    .resource-links,
+    .site-footer > .wrap { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
   @media (max-width:860px) { .cols { grid-template-columns:1fr; } }
