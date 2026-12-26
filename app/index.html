@@ -452,6 +452,7 @@
       <p class="dropzone-status" id="resumeFileStatus" role="status" aria-live="polite"></p>
       <label for="resume">Your resume, as text</label>
       <textarea id="resume" class="tall" placeholder="Open your resume PDF, select all, copy, paste here…"></textarea>
+      <div id="atsXray" aria-live="polite" style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem;padding:.55rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:.78rem;color:var(--soft)">Paste a resume above (or load sample) for instant local ATS X-Ray.</div>
       <p class="note" style="margin-top:.6rem">
         What you paste is close to what an applicant tracking system extracts — both come from the
         same text layer in the PDF. So if it looks scrambled here, that is not a paste problem to
@@ -776,5 +777,6 @@
 </script>
 <!-- Social click event hook only: no GA4 loader on JobPilot. Privacy-first, no-upload product; tracking needs owner approval + privacy copy change. See Bootstrap docs/ops/social-ga4-setup.md -->
 <script>document.addEventListener('click',function(e){var a=e.target.closest('[data-ga-event]');if(!a||typeof gtag!=='function')return;gtag('event',a.getAttribute('data-ga-event'),{network:a.getAttribute('data-network')||'',link_url:a.href||'',page_path:location.pathname});});</script>
+<script>(function(){var ta=document.getElementById('resume'),out=document.getElementById('atsXray');if(!ta||!out)return;function run(){var t=(ta.value||'').trim();if(!t){out.textContent='Paste a resume above (or load sample) for instant local ATS X-Ray.';return;}var words=t.split(/\s+/).length;var sec=['summary','experience','skills','education'].filter(function(s){return new RegExp('\\b'+s+'\\b','i').test(t);});var hasEm=/[\w.+-]+@[\w-]+\.[\w.-]+/.test(t);var hasPh=/(\+?\d[\d\s\-()]{7,}\d)/.test(t);var hasLi=/linkedin\.com/i.test(t);var pill=function(txt,ok){return '<span style="padding:2px 8px;border-radius:999px;border:1px solid '+(ok?'#10b981':'#f59e0b')+';color:'+(ok?'#047857':'#b45309')+';font-weight:600">'+txt+'</span>';};out.innerHTML=pill(words+' words',words>=150)+pill('Sections: '+sec.length+'/4',sec.length>=3)+pill('Email',hasEm)+pill('Phone',hasPh)+pill('LinkedIn',hasLi);}ta.addEventListener('input',run);document.addEventListener('click',function(){setTimeout(run,60);});run();})();</script>
 </body>
 </html>
